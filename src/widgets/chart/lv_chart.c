@@ -1331,6 +1331,11 @@ static void draw_series_curve(lv_obj_t * obj, lv_layer_t * layer)
                     if((scaled_points[2].y >= scaled_points[1].y && scaled_points[1].y >= scaled_points[0].y) ||
                        (scaled_points[2].y <= scaled_points[1].y && scaled_points[1].y <= scaled_points[0].y)) {
                         s_act = (int32_t)(scaled_points[2].y - scaled_points[0].y) / 2;
+                        /*A slope of more than 3 times the flatter neighbor's makes the curve overshoot its points*/
+                        const int32_t dy_before = (int32_t)(scaled_points[1].y - scaled_points[0].y);
+                        const int32_t dy_after = (int32_t)(scaled_points[2].y - scaled_points[1].y);
+                        const int32_t s_max = 3 * LV_MIN(LV_ABS(dy_before), LV_ABS(dy_after));
+                        s_act = LV_CLAMP(-s_max, s_act, s_max);
                     }
                     else {
                         s_act = 0;
